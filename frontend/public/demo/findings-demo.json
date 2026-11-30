@@ -1,0 +1,56 @@
+[
+  {
+    "id": "demo-finding-1",
+    "title": "Unauthenticated LLM inference endpoint exposed to the internet",
+    "category": "ai_infrastructure_exposure",
+    "severity": "Critical",
+    "confidence": "observed_exposure",
+    "status": "Detected",
+    "risk_score": 93
+  },
+  {
+    "id": "demo-finding-2",
+    "title": "Jupyter notebook exposed without an auth token",
+    "category": "ai_infrastructure_exposure",
+    "severity": "High",
+    "confidence": "observed_exposure",
+    "status": "Triaged",
+    "risk_score": 81
+  },
+  {
+    "id": "demo-finding-3",
+    "title": "Chatbot endpoint lacks isolation between user input and system instructions",
+    "category": "prompt_injection",
+    "severity": "High",
+    "confidence": "suspected_weakness",
+    "status": "Detected",
+    "risk_score": 76
+  },
+  {
+    "id": "demo-finding-4",
+    "title": "Vector store proxy reachable cluster-wide without mTLS",
+    "category": "ai_infrastructure_exposure",
+    "severity": "Medium",
+    "confidence": "observed_exposure",
+    "status": "Validated",
+    "risk_score": 54
+  },
+  {
+    "id": "demo-finding-5",
+    "title": "MLflow model registry UI has no authentication",
+    "category": "ai_infrastructure_exposure",
+    "severity": "Medium",
+    "confidence": "observed_exposure",
+    "status": "Remediated",
+    "risk_score": 40
+  },
+  {
+    "id": "demo-finding-6",
+    "title": "No rate limiting observed on inference endpoint",
+    "category": "model_dos",
+    "severity": "Medium",
+    "confidence": "suspected_weakness",
+    "status": "Detected",
+    "risk_score": 50
+  }
+]

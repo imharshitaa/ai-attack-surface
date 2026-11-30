@@ -1,0 +1,7 @@
+id,title,category,severity,confidence,status,risk_score
+demo-finding-1,Unauthenticated LLM inference endpoint exposed to the internet,ai_infrastructure_exposure,Critical,observed_exposure,Detected,93
+demo-finding-2,Jupyter notebook exposed without an auth token,ai_infrastructure_exposure,High,observed_exposure,Triaged,81
+demo-finding-3,Chatbot endpoint lacks isolation between user input and system instructions,prompt_injection,High,suspected_weakness,Detected,76
+demo-finding-4,Vector store proxy reachable cluster-wide without mTLS,ai_infrastructure_exposure,Medium,observed_exposure,Validated,54
+demo-finding-5,MLflow model registry UI has no authentication,ai_infrastructure_exposure,Medium,observed_exposure,Remediated,40
+demo-finding-6,No rate limiting observed on inference endpoint,model_dos,Medium,suspected_weakness,Detected,50

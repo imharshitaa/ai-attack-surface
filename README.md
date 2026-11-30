@@ -1,255 +1,93 @@
-# AI Attack Surface Management 
+# AIvector — AI Security Intelligence & Operations Platform
 
-AI Attack Surface Management is a lightweight AI attack surface discovery and exposure assessment platform. It simulates a realistic enterprise AI environment by discovering AI runtimes, notebooks, inference APIs, AI web interfaces, vector database exposure, Docker containers, and optional Kubernetes workloads.
+AIvector discovers AI/LLM infrastructure (local containers, HTTP inference endpoints, Kubernetes
+workloads, and optionally simulated cloud AI inventory), classifies its exposure, maps it against a
+curated AI/LLM threat library, runs safe red-team probes, correlates attack paths, and tracks
+remediation — backed by a real database and a real API, with a React/TypeScript operations-center UI.
 
-AI Surface Scanner is a lightweight AI attack surface discovery and exposure assessment platform. It simulates a realistic enterprise AI environment by discovering AI runtimes, notebooks, inference APIs, AI web interfaces, vector database exposure, Docker containers, optional Kubernetes workloads, cloud compute assets, and cloud telemetry.
+It began as a small CLI scanner + Streamlit dashboard. That scanner's detection logic is still here
+(`engines/discovery/legacy_scanner.py`), now hosted behind a FastAPI backend instead of a CSV file.
 
-The project is intentionally beginner friendly. It avoids heavy enterprise complexity while still modeling the visibility questions security teams face when AI services appear across containers, developer systems, and cloud-native platforms.
+For the full module-by-module design, see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-## Architecture Diagram
+## Honesty & safety by design
 
-```mermaid
-flowchart TD
-    A["Docker Containers"] --> B["Discovery Engine"]
-    B --> C["AI Fingerprinting"]
-    C --> D["Risk Scoring"]
-    D --> E["Dashboard and Findings Export"]
+- Simulated/illustrative data (mock cloud inventory, mock cloud telemetry, non-authorized red-team
+  runs) is always labeled in the UI with a **Simulated** badge — never presented as a live result.
+- Discovery alone never marks a finding `confirmed_vulnerability`. Findings start as
+  `observed_exposure` or `suspected_weakness`; promotion to confirmed requires an explicit action.
+- MITRE ATLAS tactics/techniques, OWASP Top 10 for LLM Applications IDs, and CVE/CWE/CVSS values are
+  only ever used when they're real, documented identifiers — the platform does not invent them.
+- Red Team Lab only ever runs live, network-touching probes against a target that is **both**
+  explicitly marked `authorized` **and** matches the campaign's configured allowlist. Every other
+  campaign runs fully simulated, with zero network calls. Live probes are bounded (short timeouts, a
+  small fixed request ceiling, benign canary payloads only) — there is no path to destructive or real
+  exploit payloads.
+- Attack paths are always labeled **Hypothesis — not confirmed**; the graph never claims a confirmed
+  exploit chain.
+- AI Copilot answers are grounded only in retrieved platform records (assets/findings/threats) and
+  will say so when it has nothing to cite, rather than inventing evidence or scores.
+- LLM API keys are read from server-side environment variables only; the frontend never sees them.
+
+## Modules
+
+Command Center · AI Assets · Attack Surface · Threat Intelligence · Vulnerabilities ·
+Red Team Laboratory · Attack Graph · AI Copilot · Remediation · Reports · Settings
+
+## Stack
+
+- **Backend**: Python, FastAPI, SQLAlchemy 2.0, Pydantic v2, SQLite by default (Postgres via
+  `DATABASE_URL`).
+- **Frontend**: Vite, React 19, TypeScript, Tailwind CSS v4, React Query, React Flow, Recharts.
+
+## Running locally
+
+### Backend
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r backend/requirements.txt
+cp .env.example .env   # optional — fill in DATABASE_URL / ANTHROPIC_API_KEY if desired
+uvicorn backend.main:app --reload --port 8077
 ```
 
-## Discovery Sources
+The API is now at `http://127.0.0.1:8077`, docs at `http://127.0.0.1:8077/docs`.
 
-The scanner tracks where each finding came from:
+### Frontend
 
-- `docker_sdk` for running Docker containers.
-- `http_probe` for common AI HTTP endpoints.
-- `python_nmap` for AI-relevant open ports.
-- `kubernetes_api` for Kubernetes pod image discovery.
-- `mock_cloud_inventory` for simulated cloud compute and GPU AI asset discovery.
-- `mock_cloud_telemetry` for simulated DNS, flow, activity, and outbound connection logs.
-- `cloud_correlation_engine` for asset and telemetry attack path correlation.
-
-This makes findings easier to explain during a security engineering assessment.
-
-## Cloud-Native AI Discovery
-
-The cloud discovery module is provider-neutral and works without cloud credentials. It uses mock data to simulate the same concepts an enterprise AI security platform would collect from cloud APIs:
-
-- compute instance name
-- public or private exposure
-- GPU-enabled status
-- tags and workload metadata
-- subnet and region
-- open AI-relevant ports
-- AI workload indicators
-
-Run cloud asset discovery:
-
-```powershell
-python scanner.py --cloud-discovery
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
-## Cloud Telemetry Analysis
+Open `http://localhost:5173`. The Vite dev server proxies `/api` to the backend on port 8077.
 
-The cloud log module simulates telemetry-driven discovery from:
+### Tests
 
-- activity logs
-- flow logs
-- DNS logs
-- outbound connection records
-
-It detects outbound communication to AI providers:
-
-| Provider | Example Domain |
-| --- | --- |
-| OpenAI | `api.openai.com` |
-| Anthropic | `anthropic.com` |
-| HuggingFace | `huggingface.co` |
-| Replicate | `replicate.com` |
-| Cohere | `cohere.ai` |
-
-Run cloud telemetry analysis:
-
-```powershell
-python scanner.py --cloud-logs
+```bash
+pytest tests/
 ```
 
-Run cloud inventory and telemetry correlation together:
+## Running with Docker Compose
 
-```powershell
-python scanner.py --cloud-discovery --cloud-logs
+```bash
+docker compose up --build
 ```
 
-When both flags are used, the scanner correlates cloud compute assets with AI provider communication and creates attack path style findings.
+This starts the backend on `:8077` and the frontend dev server on `:5173`, wired together over the
+compose network. Set `DATABASE_URL` / `ANTHROPIC_API_KEY` in your shell or a `.env` file before
+running to pass them through.
 
-## AI Services and Exposures
+## Legacy CSV-only scanner
 
-Supported detections include:
+The original CLI workflow (no backend, no database, just `findings.csv`) still works:
 
-| Service | Classification | Attack Surface |
-| --- | --- | --- |
-| Ollama | LLM Runtime | AI Runtime Exposure |
-| Jupyter | AI Development Environment | Notebook Exposure |
-| Streamlit | AI Web Interface | AI Application Exposure |
-| Gradio | AI Web Interface | AI Application Exposure |
-| MLFlow | AI Development Environment | Model Operations Exposure |
-| Open WebUI | AI Web Interface | AI Chat Interface Exposure |
-| vLLM | AI Inference API | Inference API Exposure |
-| HuggingFace TGI | AI Inference API | Inference API Exposure |
-| NVIDIA Triton | AI Inference API | Inference API Exposure |
-| TorchServe | AI Inference API | Inference API Exposure |
-| TensorFlow Serving | AI Inference API | Inference API Exposure |
-| Ray Serve | AI Runtime | AI Runtime Exposure |
-| Redis Vector DB | Vector Database | Vector Database Exposure |
-
-## Network Scanning
-
-Network scanning is supported with `python-nmap`. It checks AI-relevant ports and records findings only when the port maps to a known AI service or vector database exposure.
-
-Example:
-
-```powershell
-python scanner.py --network-scan --network-target 127.0.0.1
+```bash
+python scripts/legacy_scan_cli.py --cloud-discovery --cloud-logs --include-kubernetes
 ```
 
-The local nmap binary must be installed for `python-nmap` to run. If it is missing, the scanner logs a warning and continues with Docker and HTTP discovery.
+## License
 
-## Kubernetes Pod Discovery
-
-Kubernetes discovery is optional:
-
-```powershell
-python scanner.py --include-kubernetes
-```
-
-The scanner reads the current kubeconfig, enumerates pods, and fingerprints container images for AI workload indicators. This simulates cloud-native AI workload visibility without requiring complex cluster analysis.
-
-## Exposure Categories
-
-Findings are labeled with AI-specific exposure categories:
-
-- `AI Runtime Exposure`
-- `Notebook Exposure`
-- `Inference API Exposure`
-- `Vector Database Exposure`
-- `AI Application Exposure`
-- `AI Chat Interface Exposure`
-- `Model Operations Exposure`
-- `Unauthenticated AI Interface`
-- `Authentication Prompt Detected`
-
-These labels make findings read like AI security exposures instead of generic open-port results.
-
-## Why AI Attack Surface Discovery Matters
-
-Enterprise AI services often appear through rapid experimentation, containerized model deployments, internal notebooks, and developer-facing dashboards. These assets may not flow through standard application onboarding or asset inventory processes.
-
-AI attack surface discovery helps security teams identify exposed model runtimes, inference APIs, notebook environments, vector databases, and cloud-native AI workloads before they become unmanaged risk.
-
-## Risks Modeled
-
-The project focuses on realistic AI security visibility concerns:
-
-- AI runtime exposure can allow unauthorized model interaction.
-- Notebook exposure can allow code execution or sensitive data access.
-- Inference API exposure can lead to model abuse, cost abuse, or prompt-based data leakage.
-- Vector database exposure can reveal embeddings, retrieval data, or application memory.
-- Cloud-native AI workload exposure can leave internal model infrastructure reachable from unexpected paths.
-- Outbound AI provider communication can reveal unmanaged AI API usage or sensitive data movement.
-
-## Findings Output
-
-`findings.csv` includes:
-
-- discovery source tracking
-- detected AI service
-- service classification
-- attack surface classification
-- endpoint and HTTP metadata
-- exposure category
-- issue and recommendation
-- attack path
-- MITRE ATLAS tactic and technique
-- severity and numeric risk score
-- cloud provider
-- region and subnet
-- GPU enabled status
-- public exposure status
-- AI provider
-- outbound AI traffic
-- telemetry source
-
-## Dashboard
-
-The Streamlit dashboard includes:
-
-- metric cards
-- risk severity chart
-- service breakdown
-- exposure category breakdown
-- discovery source tracking
-- AI asset inventory
-- attack surface classification
-- cloud AI asset inventory
-- AI provider communication chart
-- GPU workload metrics
-- public exposure metrics
-- cloud telemetry findings
-- outbound AI traffic findings
-- attack path visualization section
-- AI-specific exposure findings table
-
-## Installation
-
-Use PowerShell on Windows:
-
-```powershell
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
-
-Docker Desktop should be running for Docker discovery. Install nmap if you want to use `--network-scan`.
-
-## Usage
-
-Run the standard scanner:
-
-```powershell
-python scanner.py
-```
-
-Run with network scanning:
-
-```powershell
-python scanner.py --network-scan --network-target 127.0.0.1
-```
-
-Run with Kubernetes discovery:
-
-```powershell
-python scanner.py --include-kubernetes
-```
-
-Run everything:
-
-```powershell
-python scanner.py --network-scan --include-kubernetes --cloud-discovery --cloud-logs
-```
-
-Start the dashboard:
-
-```powershell
-streamlit run dashboard.py
-```
-
-## Assessment Scope
-
-This project performs discovery, fingerprinting, exposure classification, and reporting. It does not perform exploitation, credential discovery, authentication bypass, or vulnerability validation.
-
-It is suitable for:
-
-- AI attack surface discovery exercises
-- cloud-native AI workload visibility assessments
-- container security demonstrations
-- AI security engineering portfolio work
-- enterprise AI exposure simulations
+MIT

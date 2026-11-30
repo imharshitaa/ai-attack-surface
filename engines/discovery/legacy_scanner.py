@@ -12,8 +12,8 @@ import logging
 import re
 from pathlib import Path
 
-from cloud_discovery import discover_cloud_assets, summarize_asset
-from cloud_logs import analyze_ai_provider_traffic
+from engines.discovery.cloud_discovery import discover_cloud_assets, summarize_asset
+from engines.discovery.cloud_logs import analyze_ai_provider_traffic
 
 try:
     import requests
