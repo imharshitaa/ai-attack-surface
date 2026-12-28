@@ -1,5 +1,7 @@
 # AIvector - AI Security Intelligence & Operations Platform
 
+page - https://imharshitaa.github.io/ai-attack-surface/
+
 AIvector discovers AI/LLM infrastructure (local containers, HTTP inference endpoints, Kubernetes
 workloads, and optionally simulated cloud AI inventory), classifies its exposure, maps it against a
 curated AI/LLM threat library, runs safe red-team probes, correlates attack paths, and tracks
