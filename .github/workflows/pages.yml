@@ -35,8 +35,19 @@ jobs:
       - name: Build
         working-directory: frontend
         env:
-          VITE_BASE_PATH: /ai-attack-surface/
+          VITE_BASE_PATH: /reconx/product-reconx/
         run: npm run build
+
+      # Served URL is https://imharshitaa.github.io/reconx/product-reconx/ — the
+      # "reconx" segment comes from the repo name automatically, so the app itself
+      # must be nested one level deeper, under product-reconx/, inside the artifact.
+      - name: Stage Pages artifact
+        run: |
+          mkdir -p pages-dist/product-reconx
+          cp -r frontend/dist/. pages-dist/product-reconx/
+          # GitHub Pages' 404 fallback is resolved from the site root, not per-subfolder,
+          # so the SPA-redirect 404.html must also exist at the artifact root.
+          cp frontend/dist/404.html pages-dist/404.html
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
@@ -44,7 +55,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: frontend/dist
+          path: pages-dist
 
   deploy:
     needs: build

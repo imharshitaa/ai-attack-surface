@@ -6,7 +6,8 @@
     <!-- https://github.com/rafgraph/spa-github-pages — redirects any unmatched path back to index.html -->
     <script type="text/javascript">
       ;(function (l) {
-        var pathSegmentsToKeep = 1
+        // Site is served at /reconx/product-reconx/ (repo name + product subpath) — keep both segments.
+        var pathSegmentsToKeep = 2
         l.replace(
           l.protocol +
             '//' +
