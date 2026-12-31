@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Ban, Download, History, Play, Send, ShieldCheck, Target as TargetIcon } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
 import { Badge, OutcomeBadge, SeverityBadge, SimulatedBadge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card'
@@ -178,8 +179,15 @@ export function TestingLabPage() {
   const cancelCampaign = useCancelCampaign()
   const syncFindings = useSyncRECONXFindings()
 
-  const [activeCampaignId, setActiveCampaignId] = useState<string | undefined>()
+  const [searchParams] = useSearchParams()
+  const [activeCampaignId, setActiveCampaignId] = useState<string | undefined>(searchParams.get('campaign') ?? undefined)
   const { data: activeCampaign } = useCampaign(activeCampaignId)
+
+  useEffect(() => {
+    const campaignParam = searchParams.get('campaign')
+    if (campaignParam) setActiveCampaignId(campaignParam)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams])
 
   const [name, setName] = useState('')
   const [targetUrl, setTargetUrl] = useState('')

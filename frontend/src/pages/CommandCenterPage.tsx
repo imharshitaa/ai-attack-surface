@@ -4,8 +4,10 @@ import { Link } from 'react-router-dom'
 import { Badge, SeverityBadge, SimulatedBadge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card'
+import { DemoResultsShowcase } from '../components/layout/DemoResultsShowcase'
 import { PageHeader } from '../components/ui/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
+import { isDemoMode } from '../lib/demoMode'
 import { useDashboardSummary, useRunScan } from '../lib/queries'
 import { formatDateTime } from '../lib/utils'
 
@@ -59,6 +61,12 @@ export function CommandCenterPage() {
           </Button>
         }
       />
+
+      {isDemoMode() && (
+        <div className="mb-5">
+          <DemoResultsShowcase />
+        </div>
+      )}
 
       {isLoading && <LoadingState label="Loading command center data…" />}
       {isError && <ErrorState message={error instanceof Error ? error.message : 'Failed to load dashboard summary.'} />}
