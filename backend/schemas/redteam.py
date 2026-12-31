@@ -9,6 +9,15 @@ class CampaignCreate(BaseModel):
     test_keys: list[str] = Field(default_factory=list)
     authorized: bool = False
     allowlist: list[str] = Field(default_factory=list)
+    app_type: str = "llm"
+    intensity: str = "standard"
+    auth_type: str = "none"
+    auth_header_name: str = ""
+    notes: str = ""
+
+
+class RunCampaignRequest(BaseModel):
+    auth_value: str = ""
 
 
 class TestRunRead(BaseModel):
@@ -24,6 +33,9 @@ class TestRunRead(BaseModel):
     is_simulated: bool
     result_summary: str
     remediation_text: str
+    outcome: str
+    confidence: str
+    finding_id: str | None
     started_at: dt.datetime
     completed_at: dt.datetime | None
 
@@ -37,6 +49,13 @@ class CampaignRead(BaseModel):
     scope_config: str
     authorized: bool
     status: str
+    app_type: str
+    asset_id: str | None
+    intensity: str
+    auth_type: str
+    auth_header_name: str
+    notes: str
+    cancel_requested: bool
     created_at: dt.datetime
     runs: list[TestRunRead] = []
 
@@ -47,3 +66,4 @@ class TestCaseInfo(BaseModel):
     category: str
     description: str
     destructive: bool = False
+    app_types: list[str] = Field(default_factory=list)

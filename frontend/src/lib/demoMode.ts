@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'aivector-demo-mode'
+const STORAGE_KEY = 'reconx-demo-mode'
 const PROBE_TIMEOUT_MS = 2500
 
 let demoMode = false

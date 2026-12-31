@@ -9,7 +9,7 @@ services:
       - DATABASE_URL=${DATABASE_URL:-}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
     volumes:
-      - aivector-db:/app
+      - reconx-db:/app
 
   frontend:
     build:
@@ -23,4 +23,4 @@ services:
       - backend
 
 volumes:
-  aivector-db:
+  reconx-db:

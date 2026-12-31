@@ -7,7 +7,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-DEFAULT_SQLITE_URL = f"sqlite:///{REPO_ROOT / 'aivector.db'}"
+DEFAULT_SQLITE_URL = f"sqlite:///{REPO_ROOT / 'reconx.db'}"
 DATABASE_URL = os.environ.get("DATABASE_URL", DEFAULT_SQLITE_URL)
 
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
@@ -35,6 +35,7 @@ def init_db():
         finding,
         redteam,
         remediation,
+        remediation_job,
         scan,
         threat,
         vulnerability,

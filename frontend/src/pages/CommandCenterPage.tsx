@@ -1,4 +1,4 @@
-import { AlertTriangle, Cloud, Radar, ShieldAlert } from 'lucide-react'
+import { AlertTriangle, Cloud, GitPullRequest, Radar, ShieldAlert } from 'lucide-react'
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { Link } from 'react-router-dom'
 import { Badge, SeverityBadge, SimulatedBadge } from '../components/ui/Badge'
@@ -65,7 +65,7 @@ export function CommandCenterPage() {
 
       {data && (
         <div className="space-y-5">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
             <StatCard label="AI Assets Discovered" value={data.total_assets} icon={Cloud} tone="bg-accent-violet/15 text-accent-violet" />
             <StatCard label="Security Findings" value={data.total_findings} icon={ShieldAlert} tone="bg-high/15 text-high" />
             <StatCard label="Publicly Exposed Assets" value={data.public_exposure_count} icon={Radar} tone="bg-critical/15 text-critical" />
@@ -75,6 +75,9 @@ export function CommandCenterPage() {
               icon={AlertTriangle}
               tone="bg-accent-cyan/15 text-accent-cyan"
             />
+            <Link to="/remediation-center">
+              <StatCard label="Remediation PRs Open" value={data.prs_open_count} icon={GitPullRequest} tone="bg-ok/15 text-ok" />
+            </Link>
           </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">

@@ -29,6 +29,31 @@ export function ConfidenceBadge({ confidence }: { confidence: string }) {
   return <Badge className={tone}>{confidenceLabel(confidence)}</Badge>
 }
 
+const OUTCOME_LABELS: Record<string, string> = {
+  pending: 'Pending',
+  running: 'Running',
+  passed: 'Passed',
+  vulnerable: 'Vulnerable — confirmed',
+  requires_review: 'Requires review',
+  error: 'Error',
+  blocked: 'Blocked',
+  cancelled: 'Cancelled',
+}
+
+export function OutcomeBadge({ outcome }: { outcome: string }) {
+  const tone =
+    outcome === 'vulnerable'
+      ? 'text-critical border-critical/40 bg-critical/10'
+      : outcome === 'requires_review'
+        ? 'text-high border-high/40 bg-high/10'
+        : outcome === 'passed'
+          ? 'text-ok border-ok/40 bg-ok/10'
+          : outcome === 'error' || outcome === 'blocked'
+            ? 'text-text-muted border-border bg-surface-2'
+            : 'text-text-secondary border-border bg-surface-2'
+  return <Badge className={tone}>{OUTCOME_LABELS[outcome] ?? outcome}</Badge>
+}
+
 export function SimulatedBadge({ label = 'Simulated' }: { label?: string }) {
   return (
     <Badge className="border-accent-violet/40 bg-accent-violet/10 text-accent-violet">

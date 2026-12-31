@@ -1,4 +1,5 @@
 import { Download, FileJson, FileText } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { Badge, SeverityBadge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card'
@@ -58,6 +59,23 @@ export function ReportsPage() {
               <StatBlock label="Remediations Open" value={data.remediations_open} />
               <StatBlock label="Remediations Resolved" value={data.remediations_resolved} />
               <StatBlock label="Red Team Campaigns Run" value={data.redteam_campaigns_run} />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Remediation Orchestrator</CardTitle>
+              <Link to="/remediation-center" className="text-xs text-accent-cyan hover:underline">
+                Open Remediation Center →
+              </Link>
+            </CardHeader>
+            <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              <StatBlock label="Jobs Tracked" value={data.remediation_orchestrator.total_jobs} />
+              <StatBlock label="Patches Generated" value={data.remediation_orchestrator.patches_generated} />
+              <StatBlock label="Fallback Patches" value={data.remediation_orchestrator.fallback_patches} />
+              <StatBlock label="Validations Passed" value={data.remediation_orchestrator.validations_passed} />
+              <StatBlock label="PRs Opened" value={data.remediation_orchestrator.prs_opened} />
+              <StatBlock label="Verified Fixes" value={data.remediation_orchestrator.verified} />
             </CardContent>
           </Card>
 

@@ -103,12 +103,22 @@ export interface ScanRequest {
   include_cloud_logs?: boolean
 }
 
+export const APP_TYPES = ['llm', 'rag', 'agent', 'api', 'vector_db'] as const
+export type AppType = (typeof APP_TYPES)[number]
+
+export const TEST_INTENSITIES = ['light', 'standard', 'thorough'] as const
+export type TestIntensity = (typeof TEST_INTENSITIES)[number]
+
+export const AUTH_TYPES = ['none', 'bearer', 'api_key', 'basic', 'header'] as const
+export type AuthType = (typeof AUTH_TYPES)[number]
+
 export interface TestCaseInfo {
   key: string
   name: string
   category: string
   description: string
   destructive: boolean
+  app_types: string[]
 }
 
 export interface TestRunRead {
@@ -122,6 +132,9 @@ export interface TestRunRead {
   is_simulated: boolean
   result_summary: string
   remediation_text: string
+  outcome: string
+  confidence: string
+  finding_id: string | null
   started_at: string
   completed_at: string | null
 }
@@ -133,6 +146,13 @@ export interface CampaignRead {
   scope_config: string
   authorized: boolean
   status: string
+  app_type: string
+  asset_id: string | null
+  intensity: string
+  auth_type: string
+  auth_header_name: string
+  notes: string
+  cancel_requested: boolean
   created_at: string
   runs: TestRunRead[]
 }
@@ -143,6 +163,15 @@ export interface CampaignCreate {
   test_keys?: string[]
   authorized?: boolean
   allowlist?: string[]
+  app_type?: string
+  intensity?: string
+  auth_type?: string
+  auth_header_name?: string
+  notes?: string
+}
+
+export interface RunCampaignRequest {
+  auth_value?: string
 }
 
 export interface DashboardSummary {
@@ -155,6 +184,9 @@ export interface DashboardSummary {
   findings_by_status: Record<string, number>
   findings_by_confidence: Record<string, number>
   anomaly_flags: Record<string, boolean>
+  total_remediation_jobs: number
+  remediation_jobs_by_status: Record<string, number>
+  prs_open_count: number
   recent_scans: Array<{
     id: string
     scan_type: string
@@ -241,6 +273,22 @@ export interface ExecutiveSummary {
   remediations_open: number
   remediations_resolved: number
   redteam_campaigns_run: number
+  remediation_orchestrator: {
+    total_jobs: number
+    patches_generated: number
+    fallback_patches: number
+    validations_passed: number
+    prs_opened: number
+    verified: number
+  }
+  testing_lab: {
+    campaigns_run: number
+    tests_executed: number
+    vulnerabilities_confirmed: number
+    requires_review: number
+    live_tests_run: number
+    simulated_tests_run: number
+  }
   top_findings: Array<{
     id: string
     title: string
@@ -249,4 +297,99 @@ export interface ExecutiveSummary {
     risk_score: number
     status: string
   }>
+}
+
+export const REMEDIATION_JOB_STATUSES = [
+  'queued',
+  'triaged',
+  'analyzed',
+  'patch_generated',
+  'validated',
+  'pr_open',
+  'verified',
+  'failed',
+  'rejected',
+] as const
+
+export interface RemediationTimelineEventRead {
+  id: string
+  job_id: string
+  event_type: string
+  message: string
+  created_at: string
+}
+
+export interface RemediationValidationCheck {
+  check: string
+  passed: boolean
+  detail: string
+}
+
+export interface RemediationJobRead {
+  id: string
+  finding_id: string | null
+  source: string
+  external_fingerprint: string
+
+  title: string
+  description: string
+  category: string
+  severity: string
+  cwe_id: string
+  cve_id: string
+
+  risk_score: number
+  risk_explanation: string
+
+  repo_full_name: string
+  base_branch: string
+  file_path: string
+  start_line: number | null
+  end_line: number | null
+
+  code_context: string
+  dependency_context: string
+  analysis_note: string
+
+  ai_provider: string
+  ai_confidence: number
+  diff: string
+  explanation: string
+  suggested_tests: string
+  is_fallback: boolean
+
+  validation_status: string
+  validation_results: string
+
+  authorized: boolean
+  github_branch: string
+  pr_number: number | null
+  pr_url: string
+  pr_state: string
+
+  verification_status: string
+  verification_note: string
+
+  status: string
+  created_at: string
+  updated_at: string
+}
+
+export interface SarifImportResult {
+  imported: number
+  skipped_duplicates: number
+  jobs: RemediationJobRead[]
+}
+
+export interface RemediationMetrics {
+  total_jobs: number
+  jobs_by_status: Record<string, number>
+  jobs_by_severity: Record<string, number>
+  patches_generated: number
+  fallback_patches: number
+  validations_passed: number
+  validations_failed: number
+  prs_open: number
+  prs_total: number
+  verified: number
 }

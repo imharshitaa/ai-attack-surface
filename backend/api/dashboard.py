@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from backend.api.deps import get_db
 from backend.models.asset import AIAsset
 from backend.models.finding import SecurityFinding
+from backend.models.remediation_job import RemediationJob
 from backend.models.scan import ScanHistory
 from engines.risk.scoring import heuristic_anomaly_flags
 
@@ -31,6 +32,9 @@ def dashboard_summary(db: Session = Depends(get_db)):
     recent_scans = db.query(ScanHistory).order_by(desc(ScanHistory.started_at)).limit(5).all()
     top_risk_assets = db.query(AIAsset).order_by(desc(AIAsset.risk_score)).limit(5).all()
 
+    remediation_jobs = db.query(RemediationJob).all()
+    remediation_jobs_by_status = collections.Counter(j.status for j in remediation_jobs)
+
     return {
         "total_assets": len(assets),
         "total_findings": len(findings),
@@ -41,6 +45,9 @@ def dashboard_summary(db: Session = Depends(get_db)):
         "findings_by_status": dict(findings_by_status),
         "findings_by_confidence": dict(findings_by_confidence),
         "anomaly_flags": anomalies,
+        "total_remediation_jobs": len(remediation_jobs),
+        "remediation_jobs_by_status": dict(remediation_jobs_by_status),
+        "prs_open_count": sum(1 for j in remediation_jobs if j.status == "pr_open"),
         "recent_scans": [
             {
                 "id": s.id,

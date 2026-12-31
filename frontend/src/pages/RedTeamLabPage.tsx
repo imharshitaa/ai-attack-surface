@@ -144,7 +144,7 @@ export function RedTeamLabPage() {
                     variant="primary"
                     onClick={(e) => {
                       e.stopPropagation()
-                      runCampaign.mutate(c.id)
+                      runCampaign.mutate({ id: c.id })
                     }}
                     disabled={runCampaign.isPending}
                   >

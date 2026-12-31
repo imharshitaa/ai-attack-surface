@@ -1,11 +1,11 @@
-# AIvector - AI Security Intelligence & Operations Platform
+# RECONX — AI Attack Surface & Security Testing Platform
 
-link - https://imharshitaa.github.io/ai-attack-surface/
-
-AIvector discovers AI/LLM infrastructure (local containers, HTTP inference endpoints, Kubernetes
+RECONX discovers AI/LLM infrastructure (local containers, HTTP inference endpoints, Kubernetes
 workloads, and optionally simulated cloud AI inventory), classifies its exposure, maps it against a
-curated AI/LLM threat library, runs safe red-team probes, correlates attack paths, and tracks
-remediation — backed by a real database and a real API, with a React/TypeScript operations-center UI.
+curated AI/LLM threat library, runs safe red-team probes and a guided AI Security Testing Lab — with
+real, controlled requests against your own authorized AI applications (LLM, RAG, AI Agent, Model API,
+or Vector DB) — correlates attack paths, and tracks remediation — backed by a real database and a real
+API, with a React/TypeScript operations-center UI.
 
 It began as a small CLI scanner + Streamlit dashboard. That scanner's detection logic is still here
 (`engines/discovery/legacy_scanner.py`), now hosted behind a FastAPI backend instead of a CSV file.
@@ -20,21 +20,31 @@ For the full module-by-module design, see [`docs/ARCHITECTURE.md`](docs/ARCHITEC
   `observed_exposure` or `suspected_weakness`; promotion to confirmed requires an explicit action.
 - MITRE ATLAS tactics/techniques, OWASP Top 10 for LLM Applications IDs, and CVE/CWE/CVSS values are
   only ever used when they're real, documented identifiers — the platform does not invent them.
-- Red Team Lab only ever runs live, network-touching probes against a target that is **both**
-  explicitly marked `authorized` **and** matches the campaign's configured allowlist. Every other
-  campaign runs fully simulated, with zero network calls. Live probes are bounded (short timeouts, a
-  small fixed request ceiling, benign canary payloads only) — there is no path to destructive or real
-  exploit payloads.
+- Red Team Lab and the AI Security Testing Lab only ever run live, network-touching probes against a
+  target that is **both** explicitly marked `authorized` **and** either matches the campaign's
+  configured allowlist or resolves (via real DNS lookup) to a public, non-internal IP address — private,
+  loopback, link-local, metadata (`169.254.169.254`), reserved, and multicast ranges are always
+  rejected. Every other campaign runs fully simulated, with zero network calls. Live probes are bounded
+  (short timeouts, a small fixed request ceiling that never relaxes regardless of intensity, benign
+  canary payloads only) — there is no path to destructive or real exploit payloads, and campaigns can be
+  cancelled mid-run. Credentials supplied for authenticated testing are used in-memory for the run only
+  and are never persisted or logged; any secret pattern is redacted from stored evidence.
 - Attack paths are always labeled **Hypothesis — not confirmed**; the graph never claims a confirmed
   exploit chain.
 - AI Copilot answers are grounded only in retrieved platform records (assets/findings/threats) and
   will say so when it has nothing to cite, rather than inventing evidence or scores.
 - LLM API keys are read from server-side environment variables only; the frontend never sees them.
+- The Remediation Orchestrator never auto-merges a PR or pushes to a default branch, never executes
+  AI-generated code or suggested tests (patch validation is static analysis only), and requires
+  explicit operator authorization before any GitHub write. AI-generated patches are only ever labeled
+  as such when a real LLM produced them — without `ANTHROPIC_API_KEY`, the fallback patch is marked
+  `fallback_template` end-to-end, never presented as AI-generated.
 
 ## Modules
 
 Command Center · AI Assets · Attack Surface · Threat Intelligence · Vulnerabilities ·
-Red Team Laboratory · Attack Graph · AI Copilot · Remediation · Reports · Settings
+AI Security Testing Lab · Red Team Laboratory · Attack Graph · AI Copilot · Remediation ·
+Remediation Center · Reports · Settings
 
 ## Stack
 

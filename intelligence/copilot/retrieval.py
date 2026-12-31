@@ -7,10 +7,12 @@ concrete DB row (never a guess or a fabricated citation).
 
 import re
 
-from sqlalchemy import or_
+from sqlalchemy import desc, or_
 
 from backend.models.asset import AIAsset
 from backend.models.finding import SecurityFinding
+from backend.models.redteam import TestCampaign
+from backend.models.remediation_job import RemediationJob
 from backend.models.threat import Threat
 
 STOPWORDS = {
@@ -48,6 +50,26 @@ def retrieve(db, message: str, limit: int = 5) -> tuple[list[dict], str]:
     ]
     threats = db.query(Threat).filter(or_(*threat_filters)).limit(limit).all()
 
+    job_filters = [
+        or_(
+            RemediationJob.title.ilike(f"%{kw}%"),
+            RemediationJob.category.ilike(f"%{kw}%"),
+            RemediationJob.description.ilike(f"%{kw}%"),
+        )
+        for kw in keywords
+    ]
+    remediation_jobs = (
+        db.query(RemediationJob).filter(or_(*job_filters)).order_by(RemediationJob.risk_score.desc()).limit(limit).all()
+    )
+
+    campaign_filters = [
+        or_(TestCampaign.name.ilike(f"%{kw}%"), TestCampaign.target_url.ilike(f"%{kw}%"), TestCampaign.app_type.ilike(f"%{kw}%"))
+        for kw in keywords
+    ]
+    campaigns = (
+        db.query(TestCampaign).filter(or_(*campaign_filters)).order_by(desc(TestCampaign.created_at)).limit(limit).all()
+    )
+
     sources = []
     context_lines = []
 
@@ -72,6 +94,23 @@ def retrieve(db, message: str, limit: int = 5) -> tuple[list[dict], str]:
             f"[THREAT] {t.name} ({t.category}) — severity {t.severity}, "
             f"OWASP {t.owasp_genai_id}, MITRE ATLAS {t.mitre_atlas_tactic}/{t.mitre_atlas_technique}. "
             f"{t.description}"
+        )
+
+    for j in remediation_jobs:
+        sources.append({"type": "remediation_job", "id": j.id, "label": j.title})
+        context_lines.append(
+            f"[REMEDIATION] {j.title} — status {j.status}, severity {j.severity}, risk {j.risk_score}/10, "
+            f"validation {j.validation_status}, PR {j.pr_url or 'none opened'}, "
+            f"verification {j.verification_status}."
+        )
+
+    for c in campaigns:
+        sources.append({"type": "test_campaign", "id": c.id, "label": c.name})
+        run_count = len(c.runs)
+        vulnerable_count = sum(1 for r in c.runs if r.outcome in {"vulnerable", "requires_review"})
+        context_lines.append(
+            f"[TESTING LAB] {c.name} ({c.app_type}) — target {c.target_url or 'not set'}, "
+            f"status {c.status}, {run_count} test(s) run, {vulnerable_count} flagged vulnerable/requires review."
         )
 
     context = "\n".join(context_lines)

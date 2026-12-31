@@ -10,7 +10,7 @@ import { detectDemoMode, isDemoMode } from '../../lib/demoMode'
 
 function currentLabel(pathname: string): string {
   const match = NAV_ITEMS.find((item) => (item.to === '/' ? pathname === '/' : pathname.startsWith(item.to)))
-  return match?.label ?? 'AIvector'
+  return match?.label ?? 'RECONX'
 }
 
 export function AppLayout() {
@@ -25,7 +25,7 @@ export function AppLayout() {
   if (!ready) {
     return (
       <div className="flex h-screen items-center justify-center bg-surface-0">
-        <LoadingState label="Connecting to AIvector…" />
+        <LoadingState label="Connecting to RECONX…" />
       </div>
     )
   }
@@ -55,7 +55,7 @@ export function AppLayout() {
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
           <Link to="/" className="text-sm font-semibold text-text-primary md:hidden">
-            AIvector
+            RECONX
           </Link>
           <span className="hidden text-sm font-medium text-text-secondary md:inline">{currentLabel(location.pathname)}</span>
         </header>

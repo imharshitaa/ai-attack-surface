@@ -6,6 +6,9 @@ import {
   DEMO_EXECUTIVE_SUMMARY,
   DEMO_FINDINGS,
   DEMO_GRAPH,
+  DEMO_REMEDIATION_JOBS,
+  DEMO_REMEDIATION_METRICS,
+  DEMO_REMEDIATION_TIMELINE,
   DEMO_REMEDIATIONS,
   DEMO_SCANS,
   DEMO_TEST_CASES,
@@ -24,7 +27,12 @@ import type {
   ExecutiveSummary,
   FindingRead,
   GraphResponse,
+  RemediationJobRead,
+  RemediationMetrics,
   RemediationRead,
+  RemediationTimelineEventRead,
+  RunCampaignRequest,
+  SarifImportResult,
   ScanRead,
   ScanRequest,
   TestCaseInfo,
@@ -35,7 +43,7 @@ import type {
 
 const BASE = `${import.meta.env.BASE_URL}api`
 
-const BACKEND_REQUIRED = 'This action requires a connected AIvector backend — not available in this static demo.'
+const BACKEND_REQUIRED = 'This action requires a connected RECONX backend — not available in this static demo.'
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
@@ -111,8 +119,15 @@ export const api = {
     isDemoMode()
       ? demoReject<CampaignRead>()
       : request<CampaignRead>('/redteam/campaigns', { method: 'POST', body: JSON.stringify(body) }),
-  runCampaign: (id: string) =>
-    isDemoMode() ? demoReject<CampaignRead>() : request<CampaignRead>(`/redteam/campaigns/${id}/run`, { method: 'POST' }),
+  runCampaign: (id: string, body?: RunCampaignRequest) =>
+    isDemoMode()
+      ? demoReject<CampaignRead>()
+      : request<CampaignRead>(`/redteam/campaigns/${id}/run`, {
+          method: 'POST',
+          body: body ? JSON.stringify(body) : undefined,
+        }),
+  cancelCampaign: (id: string) =>
+    isDemoMode() ? demoReject<CampaignRead>() : request<CampaignRead>(`/redteam/campaigns/${id}/cancel`, { method: 'POST' }),
 
   getAttackGraph: () => (isDemoMode() ? Promise.resolve(DEMO_GRAPH) : request<GraphResponse>('/attack-graph')),
 
@@ -133,6 +148,63 @@ export const api = {
       : request<RemediationRead>(`/remediation/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
   verifyRemediation: (id: string) =>
     isDemoMode() ? demoReject<VerifyResult>() : request<VerifyResult>(`/remediation/${id}/verify`, { method: 'POST' }),
+
+  listRemediationJobs: (params: { status?: string; severity?: string } = {}) =>
+    isDemoMode()
+      ? Promise.resolve(DEMO_REMEDIATION_JOBS)
+      : request<RemediationJobRead[]>(`/remediation-jobs${qs(params)}`),
+  getRemediationJob: (id: string) =>
+    isDemoMode()
+      ? Promise.resolve(DEMO_REMEDIATION_JOBS.find((j) => j.id === id)!)
+      : request<RemediationJobRead>(`/remediation-jobs/${id}`),
+  getRemediationJobTimeline: (id: string) =>
+    isDemoMode()
+      ? Promise.resolve(DEMO_REMEDIATION_TIMELINE[id] ?? [])
+      : request<RemediationTimelineEventRead[]>(`/remediation-jobs/${id}/timeline`),
+  remediationMetrics: () =>
+    isDemoMode() ? Promise.resolve(DEMO_REMEDIATION_METRICS) : request<RemediationMetrics>('/remediation-jobs/metrics'),
+  importSarif: (sarif: unknown, repo_full_name?: string, base_branch?: string) =>
+    isDemoMode()
+      ? demoReject<SarifImportResult>()
+      : request<SarifImportResult>('/remediation-jobs/import/sarif', {
+          method: 'POST',
+          body: JSON.stringify({ sarif, repo_full_name, base_branch }),
+        }),
+  syncRECONXFindings: () =>
+    isDemoMode()
+      ? demoReject<RemediationJobRead[]>()
+      : request<RemediationJobRead[]>('/remediation-jobs/sync', { method: 'POST' }),
+  triageJob: (id: string) =>
+    isDemoMode()
+      ? demoReject<RemediationJobRead>()
+      : request<RemediationJobRead>(`/remediation-jobs/${id}/triage`, { method: 'POST' }),
+  analyzeJob: (id: string, body: { repo_full_name?: string; base_branch?: string; file_path?: string } = {}) =>
+    isDemoMode()
+      ? demoReject<RemediationJobRead>()
+      : request<RemediationJobRead>(`/remediation-jobs/${id}/analyze`, { method: 'POST', body: JSON.stringify(body) }),
+  generatePatch: (id: string) =>
+    isDemoMode()
+      ? demoReject<RemediationJobRead>()
+      : request<RemediationJobRead>(`/remediation-jobs/${id}/generate-patch`, { method: 'POST' }),
+  validateJob: (id: string) =>
+    isDemoMode()
+      ? demoReject<RemediationJobRead>()
+      : request<RemediationJobRead>(`/remediation-jobs/${id}/validate`, { method: 'POST' }),
+  authorizeJob: (id: string, authorized: boolean) =>
+    isDemoMode()
+      ? demoReject<RemediationJobRead>()
+      : request<RemediationJobRead>(`/remediation-jobs/${id}/authorize`, {
+          method: 'POST',
+          body: JSON.stringify({ authorized }),
+        }),
+  createRemediationPr: (id: string) =>
+    isDemoMode()
+      ? demoReject<RemediationJobRead>()
+      : request<RemediationJobRead>(`/remediation-jobs/${id}/create-pr`, { method: 'POST' }),
+  verifyRemediationJob: (id: string) =>
+    isDemoMode()
+      ? demoReject<RemediationJobRead>()
+      : request<RemediationJobRead>(`/remediation-jobs/${id}/verify`, { method: 'POST' }),
 
   executiveSummary: () =>
     isDemoMode() ? Promise.resolve(DEMO_EXECUTIVE_SUMMARY) : request<ExecutiveSummary>('/reports/executive-summary'),

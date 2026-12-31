@@ -4,8 +4,9 @@ import io
 from sqlalchemy.orm import Session
 
 from backend.models.finding import SecurityFinding
-from backend.models.redteam import TestCampaign
+from backend.models.redteam import TestCampaign, TestRun
 from backend.models.remediation import Remediation
+from backend.models.remediation_job import RemediationJob
 
 
 def findings_as_rows(db: Session) -> list[dict]:
@@ -47,6 +48,8 @@ def executive_summary(db: Session) -> dict:
     findings = db.query(SecurityFinding).all()
     remediations = db.query(Remediation).all()
     campaigns = db.query(TestCampaign).all()
+    remediation_jobs = db.query(RemediationJob).all()
+    test_runs = db.query(TestRun).all()
 
     severity_counts: dict[str, int] = {}
     confidence_counts: dict[str, int] = {}
@@ -63,6 +66,22 @@ def executive_summary(db: Session) -> dict:
         "remediations_open": sum(1 for r in remediations if r.status != "resolved"),
         "remediations_resolved": sum(1 for r in remediations if r.status == "resolved"),
         "redteam_campaigns_run": sum(1 for c in campaigns if c.status == "completed"),
+        "remediation_orchestrator": {
+            "total_jobs": len(remediation_jobs),
+            "patches_generated": sum(1 for j in remediation_jobs if j.diff.strip()),
+            "fallback_patches": sum(1 for j in remediation_jobs if j.is_fallback and j.ai_provider),
+            "validations_passed": sum(1 for j in remediation_jobs if j.validation_status == "passed"),
+            "prs_opened": sum(1 for j in remediation_jobs if j.pr_number),
+            "verified": sum(1 for j in remediation_jobs if j.verification_status == "verified"),
+        },
+        "testing_lab": {
+            "campaigns_run": sum(1 for c in campaigns if c.status in {"completed", "failed", "cancelled"}),
+            "tests_executed": len(test_runs),
+            "vulnerabilities_confirmed": sum(1 for r in test_runs if r.outcome == "vulnerable"),
+            "requires_review": sum(1 for r in test_runs if r.outcome == "requires_review"),
+            "live_tests_run": sum(1 for r in test_runs if not r.is_simulated and r.outcome != "pending"),
+            "simulated_tests_run": sum(1 for r in test_runs if r.is_simulated),
+        },
         "top_findings": [
             {
                 "id": f.id,

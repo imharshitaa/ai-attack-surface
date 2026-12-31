@@ -9,8 +9,8 @@ __pycache__/
 kubectl.exe
 *.tmp
 
-# AIvector runtime artifacts
-aivector.db
+# RECONX runtime artifacts
+reconx.db
 findings.csv
 reports/*.csv
 reports/*.json

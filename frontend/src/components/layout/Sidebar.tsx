@@ -12,7 +12,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <ShieldHalf size={18} />
         </div>
         <div>
-          <p className="text-sm font-semibold tracking-wide text-text-primary">AIvector</p>
+          <p className="text-sm font-semibold tracking-wide text-text-primary">RECONX</p>
           <p className="text-[10px] uppercase tracking-widest text-text-muted">AI Security Ops</p>
         </div>
       </div>

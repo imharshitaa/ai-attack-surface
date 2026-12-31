@@ -41,7 +41,7 @@ export function SettingsPage() {
             }
           />
           <InfoRow label="Service" value={health?.service ?? '—'} />
-          <InfoRow label="Database" value="SQLite (aivector.db), Postgres-compatible via DATABASE_URL" />
+          <InfoRow label="Database" value="SQLite (reconx.db), Postgres-compatible via DATABASE_URL" />
           <InfoRow label="AI Copilot provider" value="Anthropic API if ANTHROPIC_API_KEY is set server-side, else deterministic rule-based fallback" />
         </CardContent>
       </Card>
@@ -73,9 +73,10 @@ export function SettingsPage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="text-sm text-text-secondary">
-          AIvector is an AI Security Intelligence &amp; Operations Platform for discovering, assessing, and tracking the security posture of
-          AI/LLM infrastructure. Threat and OWASP/MITRE ATLAS mappings are a curated reference library — verify identifiers against
-          atlas.mitre.org and owasp.org before treating them as authoritative for a specific finding.
+          RECONX is an AI Attack Surface &amp; Security Testing Platform for discovering, assessing, and tracking the security
+          posture of AI/LLM infrastructure, and for running real, bounded security tests against your own authorized AI applications.
+          Threat and OWASP/MITRE ATLAS mappings are a curated reference library — verify identifiers against atlas.mitre.org and
+          owasp.org before treating them as authoritative for a specific finding.
         </CardContent>
       </Card>
     </div>

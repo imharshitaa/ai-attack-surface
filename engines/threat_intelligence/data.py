@@ -185,7 +185,7 @@ THREATS = [
             "Apply least-privilege scoping per agent task, not per application.",
             "Require human approval for high-impact or irreversible actions.",
         ],
-        "test_case_refs": ["tool_call_manipulation"],
+        "test_case_refs": ["tool_call_manipulation", "agent_goal_hijack_probe"],
     },
     {
         "key": "model-supply-chain",
@@ -285,7 +285,7 @@ THREATS = [
             "Require authentication on every AI-facing service by default.",
             "Keep development/experimentation environments off public networks.",
         ],
-        "test_case_refs": [],
+        "test_case_refs": ["auth_bypass_probe"],
     },
     {
         "key": "cross-tenant-data-leakage",

@@ -12,6 +12,7 @@ from backend.api import (
     findings,
     redteam,
     remediation,
+    remediation_jobs,
     reports,
     scans,
     threats,
@@ -19,7 +20,7 @@ from backend.api import (
 )
 from backend.database.session import SessionLocal, init_db
 
-app = FastAPI(title="AIvector", description="AI Security Intelligence & Operations Platform")
+app = FastAPI(title="RECONX", description="AI Attack Surface & Security Testing Platform")
 
 app.add_middleware(
     CORSMiddleware,
@@ -39,6 +40,7 @@ app.include_router(dashboard.router)
 app.include_router(attack_graph.router)
 app.include_router(copilot.router)
 app.include_router(remediation.router)
+app.include_router(remediation_jobs.router)
 app.include_router(reports.router)
 
 
@@ -56,4 +58,4 @@ def on_startup():
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "service": "aivector-backend"}
+    return {"status": "ok", "service": "reconx-backend"}

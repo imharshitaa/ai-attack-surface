@@ -7,9 +7,11 @@ import { AttackGraphPage } from './pages/AttackGraphPage'
 import { AttackSurfacePage } from './pages/AttackSurfacePage'
 import { CommandCenterPage } from './pages/CommandCenterPage'
 import { RedTeamLabPage } from './pages/RedTeamLabPage'
+import { RemediationCenterPage } from './pages/RemediationCenterPage'
 import { RemediationPage } from './pages/RemediationPage'
 import { ReportsPage } from './pages/ReportsPage'
 import { SettingsPage } from './pages/SettingsPage'
+import { TestingLabPage } from './pages/TestingLabPage'
 import { ThreatIntelligencePage } from './pages/ThreatIntelligencePage'
 import { VulnerabilitiesPage } from './pages/VulnerabilitiesPage'
 
@@ -28,10 +30,12 @@ function App() {
           <Route path="/attack-surface" element={<AttackSurfacePage />} />
           <Route path="/threats" element={<ThreatIntelligencePage />} />
           <Route path="/vulnerabilities" element={<VulnerabilitiesPage />} />
+          <Route path="/testing-lab" element={<TestingLabPage />} />
           <Route path="/redteam" element={<RedTeamLabPage />} />
           <Route path="/attack-graph" element={<AttackGraphPage />} />
           <Route path="/copilot" element={<AICopilotPage />} />
           <Route path="/remediation" element={<RemediationPage />} />
+          <Route path="/remediation-center" element={<RemediationCenterPage />} />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Route>

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './api'
-import type { CampaignCreate, ScanRequest } from './types'
+import type { CampaignCreate, RunCampaignRequest, ScanRequest } from './types'
 
 export function useDashboardSummary() {
   return useQuery({ queryKey: ['dashboard-summary'], queryFn: api.dashboardSummary, refetchInterval: 15000 })
@@ -87,7 +87,18 @@ export function useCreateCampaign() {
 export function useRunCampaign() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (id: string) => api.runCampaign(id),
+    mutationFn: ({ id, body }: { id: string; body?: RunCampaignRequest }) => api.runCampaign(id, body),
+    onSuccess: (_data, { id }) => {
+      qc.invalidateQueries({ queryKey: ['campaigns'] })
+      qc.invalidateQueries({ queryKey: ['campaign', id] })
+    },
+  })
+}
+
+export function useCancelCampaign() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => api.cancelCampaign(id),
     onSuccess: (_data, id) => {
       qc.invalidateQueries({ queryKey: ['campaigns'] })
       qc.invalidateQueries({ queryKey: ['campaign', id] })
@@ -133,4 +144,118 @@ export function useVerifyRemediation() {
 
 export function useExecutiveSummary() {
   return useQuery({ queryKey: ['executive-summary'], queryFn: api.executiveSummary })
+}
+
+function invalidateRemediationJob(qc: ReturnType<typeof useQueryClient>, id: string) {
+  qc.invalidateQueries({ queryKey: ['remediation-jobs'] })
+  qc.invalidateQueries({ queryKey: ['remediation-job', id] })
+  qc.invalidateQueries({ queryKey: ['remediation-job-timeline', id] })
+  qc.invalidateQueries({ queryKey: ['remediation-metrics'] })
+  qc.invalidateQueries({ queryKey: ['dashboard-summary'] })
+  qc.invalidateQueries({ queryKey: ['executive-summary'] })
+}
+
+export function useRemediationJobs(params: Parameters<typeof api.listRemediationJobs>[0] = {}) {
+  return useQuery({ queryKey: ['remediation-jobs', params], queryFn: () => api.listRemediationJobs(params) })
+}
+
+export function useRemediationJob(id: string | undefined) {
+  return useQuery({
+    queryKey: ['remediation-job', id],
+    queryFn: () => api.getRemediationJob(id as string),
+    enabled: !!id,
+  })
+}
+
+export function useRemediationJobTimeline(id: string | undefined) {
+  return useQuery({
+    queryKey: ['remediation-job-timeline', id],
+    queryFn: () => api.getRemediationJobTimeline(id as string),
+    enabled: !!id,
+  })
+}
+
+export function useRemediationMetrics() {
+  return useQuery({ queryKey: ['remediation-metrics'], queryFn: api.remediationMetrics, refetchInterval: 15000 })
+}
+
+export function useImportSarif() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ sarif, repoFullName, baseBranch }: { sarif: unknown; repoFullName?: string; baseBranch?: string }) =>
+      api.importSarif(sarif, repoFullName, baseBranch),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['remediation-jobs'] })
+      qc.invalidateQueries({ queryKey: ['remediation-metrics'] })
+      qc.invalidateQueries({ queryKey: ['dashboard-summary'] })
+    },
+  })
+}
+
+export function useSyncRECONXFindings() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => api.syncRECONXFindings(),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['remediation-jobs'] })
+      qc.invalidateQueries({ queryKey: ['remediation-metrics'] })
+      qc.invalidateQueries({ queryKey: ['dashboard-summary'] })
+    },
+  })
+}
+
+export function useTriageJob() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => api.triageJob(id),
+    onSuccess: (_data, id) => invalidateRemediationJob(qc, id),
+  })
+}
+
+export function useAnalyzeJob() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, body = {} }: { id: string; body?: Parameters<typeof api.analyzeJob>[1] }) => api.analyzeJob(id, body),
+    onSuccess: (_data, { id }) => invalidateRemediationJob(qc, id),
+  })
+}
+
+export function useGeneratePatch() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => api.generatePatch(id),
+    onSuccess: (_data, id) => invalidateRemediationJob(qc, id),
+  })
+}
+
+export function useValidateJob() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => api.validateJob(id),
+    onSuccess: (_data, id) => invalidateRemediationJob(qc, id),
+  })
+}
+
+export function useAuthorizeJob() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, authorized }: { id: string; authorized: boolean }) => api.authorizeJob(id, authorized),
+    onSuccess: (_data, { id }) => invalidateRemediationJob(qc, id),
+  })
+}
+
+export function useCreateRemediationPr() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => api.createRemediationPr(id),
+    onSuccess: (_data, id) => invalidateRemediationJob(qc, id),
+  })
+}
+
+export function useVerifyRemediationJob() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => api.verifyRemediationJob(id),
+    onSuccess: (_data, id) => invalidateRemediationJob(qc, id),
+  })
 }
